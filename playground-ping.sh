@@ -1,5 +1,5 @@
 # Pings the Playground active server
-# returns true if the playground responds wit 200
+# returns true if the playground responds with 200
 # else returns false
 
 PLAYGROUND_PING_URL=https://playground.meshery.io/api/system/version

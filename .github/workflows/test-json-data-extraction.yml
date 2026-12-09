@@ -21,7 +21,7 @@
 #       - uses: ./
 #         name: run test
 #         with:
-#           jsonArtifact: "./__tests__/ouput.json"
+#           jsonArtifact: "./__tests__/output.json"
    
 #   download:
 #     runs-on: ubuntu-latest
@@ -37,7 +37,7 @@
 #       - uses: ./
 #         name: run test
 #         with:
-#           jsonArtifact: '/home/runner/work/cypress-test-summary/cypress-test-summary/ouput.json'
+#           jsonArtifact: '/home/runner/work/cypress-test-summary/cypress-test-summary/output.json'
     
 
 
