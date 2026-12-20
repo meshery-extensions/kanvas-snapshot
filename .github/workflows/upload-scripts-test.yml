@@ -1,0 +1,28 @@
+name: Upload scripts test
+on:
+  pull_request:
+    paths:
+      - 'extract-design-id.sh'
+      - 'uploadApplicationFile.sh'
+      - 'uploadApplicationUrl.sh'
+      - '__tests__/extract-design-id.test.sh'
+      - '.github/workflows/upload-scripts-test.yml'
+  push:
+    branches:
+      - master
+    paths:
+      - 'extract-design-id.sh'
+      - 'uploadApplicationFile.sh'
+      - 'uploadApplicationUrl.sh'
+      - '__tests__/extract-design-id.test.sh'
+      - '.github/workflows/upload-scripts-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash __tests__/extract-design-id.test.sh
