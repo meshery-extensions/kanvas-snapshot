@@ -14,4 +14,4 @@ curl "$MESHERY_SERVER_BASE_URL/api/pattern/import" \
   -H 'Content-Type: text/plain;charset=UTF-8' \
   -H "Cookie: meshery-provider=Meshery; token=$PROVIDER_TOKEN;" \
   --data-raw "{\"url\": \"$UPLOAD_URL\"}" \
-  --compressed | jq ".[0].id"
+  --compressed | "$(dirname "$0")/extract-design-id.sh"

@@ -27,4 +27,4 @@ RESPONSE=$(curl -s "$MESHERY_SERVER_BASE_URL/api/pattern/import" \
 echo "Upload Response \n : $RESPONSE" >> log.txt
 
 # Extract and return the ID
-echo "$RESPONSE" | jq -r '.[0].id'
+echo "$RESPONSE" | "$(dirname "$0")/extract-design-id.sh"
