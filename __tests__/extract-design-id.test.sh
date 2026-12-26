@@ -76,6 +76,33 @@ else
   pass "uploadApplicationFile.sh fails when the response has no id"
 fi
 
+# uploadApplicationUrl.sh must authenticate with the MESHERY_TOKEN action.yml
+# passes, exactly as uploadApplicationFile.sh does. curl is stubbed to record
+# the headers it gets.
+sent_cookie() { # script -> prints the Cookie header it sent
+  local work
+  work=$(mktemp -d)
+  mkdir -p "$work/bin" "$work/action"
+  cp "$ROOT/$1" "$ROOT/extract-design-id.sh" "$work/action/"
+  printf 'kind: Namespace\n' > "$work/__intermediate_file.yml"
+  printf '#!/usr/bin/env bash\necho "\\"kind: Namespace\\""\n' > "$work/bin/node"
+  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" | grep "^Cookie:" > cookie.txt\nprintf "%%s" "[{\\"id\\":\\"design-id\\"}]"\n' > "$work/bin/curl"
+  chmod +x "$work/bin/node" "$work/bin/curl"
+  (cd "$work" && env -u PROVIDER_TOKEN PATH="$work/bin:$PATH" MESHERY_SERVER_BASE_URL=http://meshery.invalid \
+    MESHERY_TOKEN=test-token UPLOAD_URL=http://example.invalid/app.yml "./action/$1" >/dev/null 2>&1)
+  cat "$work/cookie.txt"
+  rm -rf "$work"
+}
+
+for script in uploadApplicationFile.sh uploadApplicationUrl.sh; do
+  cookie=$(sent_cookie "$script")
+  if [ "$cookie" = "Cookie: meshery-provider=Layer5; token=test-token;" ]; then
+    pass "$script sends MESHERY_TOKEN to the Layer5 provider"
+  else
+    fail "$script sends MESHERY_TOKEN to the Layer5 provider (sent: '$cookie')"
+  fi
+done
+
 if [ "$FAILURES" -ne 0 ]; then
   echo "$FAILURES test(s) failed"
   exit 1

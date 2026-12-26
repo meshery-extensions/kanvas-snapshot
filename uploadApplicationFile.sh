@@ -2,7 +2,7 @@
 # ENV Variables expected
 # MESHERY_SERVER_BASE_URL
 # UPLOAD_TYPE: can be "Kubernetes Manifest" | "Helm Chart" | "Docker Compose" | "Meshery Design" 
-# PROVIDER_TOKEN: MESHERY provider token
+# MESHERY_TOKEN: Layer5 Cloud API token
 
 # Get Meshery pattern file as escaped YAML string
 MESHERY_PATTERN_FILE=$(pattern_file=$(cat __intermediate_file.yml) node ./action/normalize-configuration-file/index.js)
