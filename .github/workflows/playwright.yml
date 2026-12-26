@@ -6,6 +6,8 @@ on:
     branches: ["*"]
 jobs:
   tests_e2e:
+    # Pull requests from forks do not get the test account's secrets, so the login cannot work there.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
@@ -22,6 +24,9 @@ jobs:
           cd playwright-action
           npx playwright install --with-deps
       - name: Run Playwright tests
+        env:
+          TEST_ADMIN_EMAIL: ${{ secrets.TEST_ADMIN_EMAIL }}
+          TEST_ADMIN_PASSWORD: ${{ secrets.TEST_ADMIN_PASSWORD }}
         run: |
           cd playwright-action
           npx playwright test
