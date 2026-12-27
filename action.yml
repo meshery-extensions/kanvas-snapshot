@@ -171,7 +171,7 @@ runs:
         MESHERY_CLOUD_API_URL="https://cloud.layer5.io" MESHERY_TOKEN="${{ inputs.mesheryToken }}" EMAIL="${{ inputs.email }}" IMAGE_URI="${{ inputs.assetLocation }}" bash ./action/sendSnapshotEmail.sh
       shell: bash  
     - name: Comment Success Status
-      if: ${{ success() && inputs.skipComment == 'false' && inputs.prNumber != '0' && env.RESOURCE_URL != false }}
+      if: ${{ success() && inputs.skipComment == 'false' && inputs.prNumber != '0' && env.RESOURCE_URL != 'false' }}
       uses: hasura/comment-progress@v2.3.0
       with:
         github-token: ${{ inputs.githubToken }}
