@@ -9,6 +9,8 @@ on: # rebuild any PRs and main branch changes
 
 jobs:
   test: # make sure the action works on a clean machine without building
+    # Pull requests from forks do not get MESHERY_TOKEN, so the upload cannot work there.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Set PR number
