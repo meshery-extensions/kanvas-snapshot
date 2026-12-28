@@ -5,10 +5,8 @@ SHELL := /bin/bash
 ROOT := $(CURDIR)
 MESHERY_URL ?= https://playground.meshery.io
 override MESHERY_URL := $(shell echo '$(MESHERY_URL)' | sed 's:/*$$::')
-CLOUD_URL ?= https://cloud.layer5.io
 APPLICATION_TYPE ?= Kubernetes Manifest
 FILE_PATH ?= __tests__/manifest-test
-CYPRESS_IMAGE ?= cypress/included:12.17.4
 
 .PHONY: help test test-upload test-cypress test-playwright lint
 
@@ -27,7 +25,6 @@ test-upload:
 
 # Render a snapshot with Cypress. MESHERY_TOKEN comes from the environment.
 # Set DESIGN_ID to reuse an existing design; otherwise FILE_PATH is imported first.
-# USE_DOCKER=1 runs Cypress in $(CYPRESS_IMAGE).
 test-cypress:
 	@if [ -z "$${MESHERY_TOKEN:-}" ]; then \
 	  echo "MESHERY_TOKEN is empty. Export a Layer5 Cloud API token before running the snapshot."; \
@@ -36,7 +33,7 @@ test-cypress:
 	@set -euo pipefail; \
 	work=$$(mktemp -d); \
 	trap 'rm -rf "$$work"' EXIT; \
-	ln -s "$(ROOT)" "$$work/action"; \
+	cp -a "$(ROOT)" "$$work/action"; \
 	cd "$$work"; \
 	if [ -n "$${DESIGN_ID:-}" ]; then \
 	  app_id="$$DESIGN_ID"; \
@@ -47,22 +44,10 @@ test-cypress:
 	fi; \
 	if [ -z "$$app_id" ]; then echo "could not determine a design ID"; exit 1; fi; \
 	echo "design ID: $$app_id"; \
-	if [ "$${USE_DOCKER:-0}" = "1" ]; then \
-	  docker run --rm \
-	    -v "$$work:/work" -w /work/action/cypress-action \
-	    -e CYPRESS_token="$$MESHERY_TOKEN" \
-	    -e CYPRESS_applicationId="$$app_id" \
-	    -e CYPRESS_BASE_URL="$(MESHERY_URL)" \
-	    $(CYPRESS_IMAGE) --browser chrome; \
-	else \
-	  cd action/cypress-action; \
-	  npm ci; \
-	  CYPRESS_token="$$MESHERY_TOKEN" CYPRESS_applicationId="$$app_id" CYPRESS_BASE_URL="$(MESHERY_URL)" npx cypress run --browser chrome; \
-	fi; \
-	echo "screenshots:"; \
-	find "$$work/action/cypress-action/cypress/screenshots" -name '*.png' -print || true; \
-	mkdir -p "$(ROOT)/cypress-action/cypress/screenshots"; \
-	cp -a "$$work/action/cypress-action/cypress/screenshots/." "$(ROOT)/cypress-action/cypress/screenshots/" 2>/dev/null || true
+	cd action/cypress-action; \
+	npm ci; \
+	CYPRESS_token="$$MESHERY_TOKEN" CYPRESS_applicationId="$$app_id" CYPRESS_BASE_URL="$(MESHERY_URL)" npx cypress run --browser chrome --config screenshotsFolder="$(ROOT)/cypress-action/cypress/screenshots"; \
+	echo "screenshots: $(ROOT)/cypress-action/cypress/screenshots"
 
 test-playwright:
 	@if [ -z "$${TEST_ADMIN_EMAIL:-}" ] || [ -z "$${TEST_ADMIN_PASSWORD:-}" ]; then \

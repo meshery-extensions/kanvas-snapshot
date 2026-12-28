@@ -165,7 +165,7 @@ Run `make help` to list the targets.
 | `make test-cypress` | Takes a snapshot with Cypress in Chrome | `MESHERY_TOKEN` |
 | `make test-playwright` | Runs the Playwright tests | `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD` |
 
-`make test-cypress` imports `__tests__/manifest-test` unless you set `FILE_PATH` to another path inside the repository, or set `DESIGN_ID` to snapshot an existing design. Set `MESHERY_URL` to use a Meshery server other than the playground.
+`make test-cypress` imports `__tests__/manifest-test` unless you set `FILE_PATH` to another path inside the repository, or set `DESIGN_ID` to snapshot an existing design. Set `MESHERY_URL` to use a Meshery server other than the playground. It runs in a temporary copy of the repository and saves screenshots to `cypress-action/cypress/screenshots`.
 
 
 <div>&nbsp;</div>
