@@ -119,8 +119,8 @@ applicationId:  #deprecated
 githubToken:
   description: "Github PAT token"
   required: true
-providerToken:
-  description: "Meshery Authentication Provider Token"
+mesheryToken:
+  description: "Layer5 Cloud API Token"
   required: true
 prNumber:
   description: "The Pull request on which comment has to be made"
