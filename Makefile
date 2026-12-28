@@ -4,6 +4,7 @@
 SHELL := /bin/bash
 ROOT := $(CURDIR)
 MESHERY_URL ?= https://playground.meshery.io
+override MESHERY_URL := $(shell echo '$(MESHERY_URL)' | sed 's:/*$$::')
 CLOUD_URL ?= https://cloud.layer5.io
 APPLICATION_TYPE ?= Kubernetes Manifest
 FILE_PATH ?= __tests__/manifest-test

@@ -63,23 +63,20 @@ runs:
       shell: bash
     - name: default Cloud URL
       run: |
-        if [ -z "${CLOUD_URL:-}" ]; then
-          echo "CLOUD_URL=https://cloud.layer5.io" >> "$GITHUB_ENV"
-        fi
+        url="${CLOUD_URL:-https://cloud.layer5.io}"
+        echo "CLOUD_URL=$(echo "$url" | sed 's:/*$::')" >> "$GITHUB_ENV"
       shell: bash
     - name: set active cluster URL as playground
       if: ${{ steps.ping-playground.outputs.IS_PLAYGROUND_RUNNING }}
       run: |
-        if [ -z "${MESHERY_URL:-}" ]; then
-          echo "MESHERY_URL=https://playground.meshery.io" >> "$GITHUB_ENV"
-        fi
+        url="${MESHERY_URL:-https://playground.meshery.io}"
+        echo "MESHERY_URL=$(echo "$url" | sed 's:/*$::')" >> "$GITHUB_ENV"
       shell: bash
     - name: set active cluster URL as localhost:9081
       if: ${{ !steps.ping-playground.outputs.IS_PLAYGROUND_RUNNING }}
       run: |
-        if [ -z "${MESHERY_URL:-}" ]; then
-          echo "MESHERY_URL=http://127.0.0.1:9081" >> "$GITHUB_ENV"
-        fi
+        url="${MESHERY_URL:-http://127.0.0.1:9081}"
+        echo "MESHERY_URL=$(echo "$url" | sed 's:/*$::')" >> "$GITHUB_ENV"
       shell: bash
     - name: Create k8s KinD Cluster
       if: ${{ !steps.ping-playground.outputs.IS_PLAYGROUND_RUNNING }}

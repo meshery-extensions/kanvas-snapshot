@@ -138,6 +138,35 @@ application_url:
 </code></pre>
 </details>
 
+### Meshery and Cloud URLs
+
+The action reads two optional environment variables. Set them in `env` at the workflow or job level; they are not action inputs.
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `MESHERY_URL` | `https://playground.meshery.io` | Importing and rendering the design, and the "Edit in playground" link |
+| `CLOUD_URL` | `https://cloud.layer5.io` | Uploading and emailing the snapshot, and the catalog and learning path links |
+
+```yaml
+env:
+  MESHERY_URL: https://meshery.example.com
+  CLOUD_URL: https://cloud.example.com
+```
+
+## Local Development
+
+Run `make help` to list the targets.
+
+| Target | What it does | Required environment variables |
+| --- | --- | --- |
+| `make test` | Runs `test-upload` and `lint` | None |
+| `make test-upload` | Runs the upload script tests | None |
+| `make lint` | Checks the shell scripts (needs `shellcheck`) and YAML files (needs Python with PyYAML) | None |
+| `make test-cypress` | Takes a snapshot with Cypress in Chrome | `MESHERY_TOKEN` |
+| `make test-playwright` | Runs the Playwright tests | `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD` |
+
+`make test-cypress` imports `__tests__/manifest-test` unless you set `FILE_PATH` to another path inside the repository, or set `DESIGN_ID` to snapshot an existing design. Set `MESHERY_URL` to use a Meshery server other than the playground.
+
 
 <div>&nbsp;</div>
 <h1>Join the Meshery Community!</h1>
