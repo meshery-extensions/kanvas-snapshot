@@ -47,7 +47,7 @@ const snapshotPath = (designId, theme) => {
 
 const captureSnapshot = ({ window, designId, theme }) => {
     console.log("Taking snapshot", designId, theme);
-    //removeWidgets();
+    removeWidgets();
     cy.window().then((win) => {
         const cytoscape = win.cyto;
         cytoscape.fit();
@@ -77,6 +77,7 @@ const removeWidgets = () => {
     safeHide("#action-toolbar");
     safeHide("#kanvas-bottom-dock");
     safeHide("#left-navigation-bar");
+    safeHide("#left-tab");
     safeHide("#top-navigation-bar");
     safeHide(".hide-from-snapshot");
 };
