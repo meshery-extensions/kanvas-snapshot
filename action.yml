@@ -131,6 +131,7 @@ runs:
         CYPRESS_token: ${{ inputs.mesheryToken }}
         CYPRESS_releasetag: ${{env.tag}}
         CYPRESS_applicationId: ${{ env.APPLICATION_ID }}
+        CYPRESS_BASE_URL: ${{ env.MESHERY_URL }}
         # CYPRESS_RECORD_KEY: ${{ inputs.cypressRecordKey }}
     - run: ls
       shell: bash

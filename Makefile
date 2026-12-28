@@ -28,7 +28,7 @@ test-upload:
 # Set DESIGN_ID to reuse an existing design; otherwise FILE_PATH is imported first.
 # USE_DOCKER=1 runs Cypress in $(CYPRESS_IMAGE).
 test-cypress:
-	@if [ -z "${MESHERY_TOKEN:-}" ]; then \
+	@if [ -z "$${MESHERY_TOKEN:-}" ]; then \
 	  echo "MESHERY_TOKEN is empty. Export a Layer5 Cloud API token before running the snapshot."; \
 	  exit 1; \
 	fi
@@ -37,7 +37,7 @@ test-cypress:
 	trap 'rm -rf "$$work"' EXIT; \
 	ln -s "$(ROOT)" "$$work/action"; \
 	cd "$$work"; \
-	if [ -n "${DESIGN_ID:-}" ]; then \
+	if [ -n "$${DESIGN_ID:-}" ]; then \
 	  app_id="$$DESIGN_ID"; \
 	else \
 	  FILE_PATH="$(ROOT)/$(FILE_PATH)" ./action/manifest-merger.sh; \
@@ -46,7 +46,7 @@ test-cypress:
 	fi; \
 	if [ -z "$$app_id" ]; then echo "could not determine a design ID"; exit 1; fi; \
 	echo "design ID: $$app_id"; \
-	if [ "${USE_DOCKER:-0}" = "1" ]; then \
+	if [ "$${USE_DOCKER:-0}" = "1" ]; then \
 	  docker run --rm \
 	    -v "$$work:/work" -w /work/action/cypress-action \
 	    -e CYPRESS_token="$$MESHERY_TOKEN" \
@@ -64,12 +64,12 @@ test-cypress:
 	cp -a "$$work/action/cypress-action/cypress/screenshots/." "$(ROOT)/cypress-action/cypress/screenshots/" 2>/dev/null || true
 
 test-playwright:
-	@if [ -z "${TEST_ADMIN_EMAIL:-}" ] || [ -z "${TEST_ADMIN_PASSWORD:-}" ]; then \
+	@if [ -z "$${TEST_ADMIN_EMAIL:-}" ] || [ -z "$${TEST_ADMIN_PASSWORD:-}" ]; then \
 	  echo "TEST_ADMIN_EMAIL and TEST_ADMIN_PASSWORD must be set."; \
 	  exit 1; \
 	fi
 	cd playwright-action && npm ci && npx playwright install && npx playwright test
 
 lint:
-	shellcheck extract-design-id.sh uploadApplicationFile.sh uploadApplicationUrl.sh __tests__/extract-design-id.test.sh || true
+	shellcheck *.sh __tests__/*.sh
 	@python3 -c "import pathlib, sys, yaml; ps = list(pathlib.Path('.github/workflows').glob('*.y*ml')) + list(pathlib.Path('workflow-templates').glob('*.y*ml')) + [pathlib.Path('action.yml')]; [yaml.safe_load(p.read_text()) for p in ps]; print('yaml ok:', len(ps), 'files')"

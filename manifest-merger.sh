@@ -1,5 +1,6 @@
+#!/usr/bin/env bash
 touch __intermediate_file.yml
-echo $FILE_PATH
+echo "$FILE_PATH"
 
 append_with_newline() {
   file=$1
