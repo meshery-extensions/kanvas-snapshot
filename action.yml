@@ -48,7 +48,7 @@ runs:
     - name: ping playground
       id: ping-playground
       run: |
-        echo "IS_PLAYGROUND_RUNNING=$( echo $(${{ github.action_path }}/playground-ping.sh))" >> "$GITHUB_OUTPUT"
+        echo "IS_PLAYGROUND_RUNNING=$( echo $("${{ github.action_path }}/playground-ping.sh"))" >> "$GITHUB_OUTPUT"
       shell: bash
     - run: echo $IS_PLAYGROUND_RUNNING
       shell: bash
@@ -90,20 +90,20 @@ runs:
       if: ${{ !steps.ping-playground.outputs.IS_PLAYGROUND_RUNNING }}
       shell: bash
     - run: |
-        FILE_PATH=${{ inputs.filePath }} ${{ github.action_path }}/manifest-merger.sh # creates file in root dir
+        FILE_PATH=${{ inputs.filePath }} "${{ github.action_path }}/manifest-merger.sh" # creates file in root dir
         cat "__intermediate_file.yml" # debug
       if: ${{ inputs.filePath }}
       shell: bash
     - run: |
         echo "Uploading using application file"
-        AppId=$(MESHERY_SERVER_BASE_URL="$MESHERY_URL" UPLOAD_TYPE="${{inputs.application_type}}" MESHERY_TOKEN=${{ inputs.mesheryToken }}  ${{ github.action_path }}/uploadApplicationFile.sh)
+        AppId=$(MESHERY_SERVER_BASE_URL="$MESHERY_URL" UPLOAD_TYPE="${{inputs.application_type}}" MESHERY_TOKEN=${{ inputs.mesheryToken }}  "${{ github.action_path }}/uploadApplicationFile.sh")
         AppId=$(echo "$AppId" | sed 's/"//g')
         echo "APPLICATION_ID=$AppId" >> $GITHUB_ENV
       if: ${{ inputs.filePath && !inputs.designID }}
       shell: bash
     - run: |
         echo "Uploading using application url"
-        AppId=$(MESHERY_SERVER_BASE_URL="$MESHERY_URL" UPLOAD_TYPE="${{inputs.application_type}}" MESHERY_TOKEN=${{ inputs.mesheryToken }} UPLOAD_URL=${{ inputs.application_url }}  ${{ github.action_path }}/uploadApplicationUrl.sh)
+        AppId=$(MESHERY_SERVER_BASE_URL="$MESHERY_URL" UPLOAD_TYPE="${{inputs.application_type}}" MESHERY_TOKEN=${{ inputs.mesheryToken }} UPLOAD_URL=${{ inputs.application_url }}  "${{ github.action_path }}/uploadApplicationUrl.sh")
         AppId=$(echo "$AppId" | sed 's/"//g')
         echo "APPLICATION_ID=$AppId" >> $GITHUB_ENV
       if: ${{ inputs.application_url && !inputs.designID }}
@@ -143,7 +143,7 @@ runs:
       uses: actions/upload-artifact@v4
       with:
         name: meshery-log
-        path: ${{ github.action_path }}/log.txt
+        path: log.txt
 
     - name: Upload log1.txt
       if: always()
@@ -187,7 +187,7 @@ runs:
     - name: Send Snapshot Email
       if: ${{ inputs.email && inputs.assetLocation }}
       run: |
-        MESHERY_CLOUD_API_URL="$CLOUD_URL" MESHERY_TOKEN="${{ inputs.mesheryToken }}" EMAIL="${{ inputs.email }}" IMAGE_URI="${{ inputs.assetLocation }}" bash ${{ github.action_path }}/sendSnapshotEmail.sh
+        MESHERY_CLOUD_API_URL="$CLOUD_URL" MESHERY_TOKEN="${{ inputs.mesheryToken }}" EMAIL="${{ inputs.email }}" IMAGE_URI="${{ inputs.assetLocation }}" bash "${{ github.action_path }}/sendSnapshotEmail.sh"
       shell: bash  
     - name: Comment Success Status
       if: ${{ success() && inputs.skipComment == 'false' && inputs.prNumber != '0' && env.RESOURCE_URL != 'false' }}

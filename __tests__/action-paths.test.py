@@ -33,18 +33,23 @@ class ActionPathTest(unittest.TestCase):
         )
         for directory in directories:
             with self.subTest(directory=directory):
+                # Check the Cypress run step's own working-directory, not an unrelated earlier declaration.
+                scope = text
+                if directory == "cypress-action":
+                    scope = text.split("    - name: Cypress run\n", 1)[1].split("\n    - ", 1)[0]
                 self.assertRegex(
-                    text,
+                    scope,
                     re.compile(r"working-directory:\s*\$\{\{ github\.action_path \}\}/" + directory),
                     f"working directory for {directory} is not action-relative",
                 )
                 self.assertTrue((root / directory).is_dir(), f"missing action directory: {directory}")
 
         artifact_paths = (
-            "log.txt",
             "cypress-action/cypress/videos",
             "cypress-action/cypress/screenshots",
         )
+        # uploadApplicationFile.sh appends to log.txt in the caller workspace, so upload it from there.
+        self.assertIn("name: meshery-log\n        path: log.txt\n", text, "meshery-log must upload the workspace log.txt")
         for path in artifact_paths:
             with self.subTest(artifact=path):
                 self.assertIn(
@@ -57,7 +62,7 @@ class ActionPathTest(unittest.TestCase):
                 ancestor = target.parent
                 while not ancestor.exists() and ancestor != root:
                     ancestor = ancestor.parent
-                self.assertEqual(ancestor, root if path == "log.txt" else root / "cypress-action" / "cypress")
+                self.assertEqual(ancestor, root / "cypress-action" / "cypress")
 
     def test_upload_helper_resolves_its_normalizer_from_its_directory(self):
         root = Path(__file__).resolve().parents[1]
@@ -100,7 +105,8 @@ class ActionPathTest(unittest.TestCase):
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            helper_path = Path(node_args.read_text(encoding="utf-8").splitlines()[0])
+            # Resolve a relative recorded path against the caller workspace, not the test's cwd.
+            helper_path = caller_workspace / node_args.read_text(encoding="utf-8").splitlines()[0]
             self.assertEqual(
                 helper_path.resolve(),
                 (root / "normalize-configuration-file" / "index.js").resolve(),
