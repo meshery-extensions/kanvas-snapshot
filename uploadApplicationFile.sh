@@ -10,7 +10,7 @@ MESHERY_PATTERN_FILE=$(pattern_file=$(cat __intermediate_file.yml) node ./action
 
 
 
-echo "Import design \n : Pattern_file_encoded: $MESHERY_PATTERN_FILE , SERVER_BASE_URL: $MESHERY_SERVER_BASE_URL " >> log.txt
+printf 'Import design \n : Pattern_file_encoded: %s , SERVER_BASE_URL: %s \n' "$MESHERY_PATTERN_FILE" "$MESHERY_SERVER_BASE_URL" >> log.txt
 
 # Perform the curl request and store response in a variable
 RESPONSE=$(curl -s "$MESHERY_SERVER_BASE_URL/api/pattern/import" \
@@ -24,7 +24,7 @@ RESPONSE=$(curl -s "$MESHERY_SERVER_BASE_URL/api/pattern/import" \
 
 
 # Append the response to log.txt
-echo "Upload Response \n : $RESPONSE" >> log.txt
+printf 'Upload Response \n : %s\n' "$RESPONSE" >> log.txt
 
 # Extract and return the ID
 echo "$RESPONSE" | "$(dirname "$0")/extract-design-id.sh"

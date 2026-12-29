@@ -119,8 +119,8 @@ applicationId:  #deprecated
 githubToken:
   description: "Github PAT token"
   required: true
-providerToken:
-  description: "Meshery Authentication Provider Token"
+mesheryToken:
+  description: "Layer5 Cloud API Token"
   required: true
 prNumber:
   description: "The Pull request on which comment has to be made"
@@ -137,6 +137,35 @@ application_url:
   required: false
 </code></pre>
 </details>
+
+### Meshery and Cloud URLs
+
+The action reads two optional environment variables. Set them in `env` at the workflow or job level; they are not action inputs.
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `MESHERY_URL` | `https://playground.meshery.io` | Importing and rendering the design, and the "Edit in playground" link |
+| `CLOUD_URL` | `https://cloud.layer5.io` | Uploading and emailing the snapshot, and the catalog and learning path links |
+
+```yaml
+env:
+  MESHERY_URL: https://meshery.example.com
+  CLOUD_URL: https://cloud.example.com
+```
+
+## Local Development
+
+Run `make help` to list the targets.
+
+| Target | What it does | Required environment variables |
+| --- | --- | --- |
+| `make test` | Runs `test-upload` and `lint` | None |
+| `make test-upload` | Runs the upload script tests | None |
+| `make lint` | Checks the shell scripts (needs `shellcheck`) and YAML files (needs Python with PyYAML) | None |
+| `make test-cypress` | Takes a snapshot with Cypress in Chrome | `MESHERY_TOKEN` |
+| `make test-playwright` | Runs the Playwright tests | `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD` |
+
+`make test-cypress` imports `__tests__/manifest-test` unless you set `FILE_PATH` to another path inside the repository, or set `DESIGN_ID` to snapshot an existing design. Set `MESHERY_URL` to use a Meshery server other than the playground. It runs in a temporary copy of the repository and saves screenshots to `cypress-action/cypress/screenshots`.
 
 
 <div>&nbsp;</div>

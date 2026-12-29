@@ -31,6 +31,6 @@ jobs:
                 "jobs.KanvasScreenshot.steps[3].uses": "layer5labs/kanvas-snapshot@${{github.event.release.tag_name}}"
               },
               "workflow-templates/url-uploadTemplate.yaml": {
-                "jobs.KanvasScreenshot.steps[3].uses": "layer5labs/kanvas-snapshot@${{github.event.release.tag_name}}"
+                "jobs.KanvasScreenshot.steps[2].uses": "layer5labs/kanvas-snapshot@${{github.event.release.tag_name}}"
               }
             }

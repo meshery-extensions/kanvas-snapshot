@@ -52,13 +52,31 @@ runs:
       shell: bash
     - run: echo $IS_PLAYGROUND_RUNNING
       shell: bash
+    - name: require mesheryToken
+      env:
+        MESHERY_TOKEN: ${{ inputs.mesheryToken }}
+      run: |
+        if [ -z "${MESHERY_TOKEN}" ]; then
+          echo "::error::mesheryToken is empty. Set the MESHERY_TOKEN secret and pass it as the mesheryToken input."
+          exit 1
+        fi
+      shell: bash
+    - name: default Cloud URL
+      run: |
+        url="${CLOUD_URL:-https://cloud.layer5.io}"
+        echo "CLOUD_URL=$(echo "$url" | sed 's:/*$::')" >> "$GITHUB_ENV"
+      shell: bash
     - name: set active cluster URL as playground
       if: ${{ steps.ping-playground.outputs.IS_PLAYGROUND_RUNNING }}
-      run: echo "MESHERY_URL=https://playground.meshery.io" >> $GITHUB_ENV
+      run: |
+        url="${MESHERY_URL:-https://playground.meshery.io}"
+        echo "MESHERY_URL=$(echo "$url" | sed 's:/*$::')" >> "$GITHUB_ENV"
       shell: bash
     - name: set active cluster URL as localhost:9081
       if: ${{ !steps.ping-playground.outputs.IS_PLAYGROUND_RUNNING }}
-      run: echo "MESHERY_URL=http://127.0.0.1:9081" >> $GITHUB_ENV
+      run: |
+        url="${MESHERY_URL:-http://127.0.0.1:9081}"
+        echo "MESHERY_URL=$(echo "$url" | sed 's:/*$::')" >> "$GITHUB_ENV"
       shell: bash
     - name: Create k8s KinD Cluster
       if: ${{ !steps.ping-playground.outputs.IS_PLAYGROUND_RUNNING }}
@@ -78,14 +96,14 @@ runs:
       shell: bash
     - run: |
         echo "Uploading using application file"
-        AppId=$(MESHERY_SERVER_BASE_URL="https://playground.meshery.io" UPLOAD_TYPE="${{inputs.application_type}}" MESHERY_TOKEN=${{ inputs.mesheryToken }}  ./action/uploadApplicationFile.sh)
+        AppId=$(MESHERY_SERVER_BASE_URL="$MESHERY_URL" UPLOAD_TYPE="${{inputs.application_type}}" MESHERY_TOKEN=${{ inputs.mesheryToken }}  ./action/uploadApplicationFile.sh)
         AppId=$(echo "$AppId" | sed 's/"//g')
         echo "APPLICATION_ID=$AppId" >> $GITHUB_ENV
       if: ${{ inputs.filePath && !inputs.designID }}
       shell: bash
     - run: |
         echo "Uploading using application url"
-        AppId=$(MESHERY_SERVER_BASE_URL="https://playground.meshery.io" UPLOAD_TYPE="${{inputs.application_type}}" MESHERY_TOKEN=${{ inputs.mesheryToken }} UPLOAD_URL=${{ inputs.application_url }}  ./action/uploadApplicationUrl.sh)
+        AppId=$(MESHERY_SERVER_BASE_URL="$MESHERY_URL" UPLOAD_TYPE="${{inputs.application_type}}" MESHERY_TOKEN=${{ inputs.mesheryToken }} UPLOAD_URL=${{ inputs.application_url }}  ./action/uploadApplicationUrl.sh)
         AppId=$(echo "$AppId" | sed 's/"//g')
         echo "APPLICATION_ID=$AppId" >> $GITHUB_ENV
       if: ${{ inputs.application_url && !inputs.designID }}
@@ -110,6 +128,7 @@ runs:
         CYPRESS_token: ${{ inputs.mesheryToken }}
         CYPRESS_releasetag: ${{env.tag}}
         CYPRESS_applicationId: ${{ env.APPLICATION_ID }}
+        CYPRESS_BASE_URL: ${{ env.MESHERY_URL }}
         # CYPRESS_RECORD_KEY: ${{ inputs.cypressRecordKey }}
     - run: ls
       shell: bash
@@ -168,7 +187,7 @@ runs:
     - name: Send Snapshot Email
       if: ${{ inputs.email && inputs.assetLocation }}
       run: |
-        MESHERY_CLOUD_API_URL="https://cloud.layer5.io" MESHERY_TOKEN="${{ inputs.mesheryToken }}" EMAIL="${{ inputs.email }}" IMAGE_URI="${{ inputs.assetLocation }}" bash ./action/sendSnapshotEmail.sh
+        MESHERY_CLOUD_API_URL="$CLOUD_URL" MESHERY_TOKEN="${{ inputs.mesheryToken }}" EMAIL="${{ inputs.email }}" IMAGE_URI="${{ inputs.assetLocation }}" bash ./action/sendSnapshotEmail.sh
       shell: bash  
     - name: Comment Success Status
       if: ${{ success() && inputs.skipComment == 'false' && inputs.prNumber != '0' && env.RESOURCE_URL != 'false' }}
@@ -179,5 +198,5 @@ runs:
         number: ${{ inputs.prNumber }}
         id: meshmap-snapshot
         message: '[<img src="${{env.RESOURCE_URL}}">](${{env.RESOURCE_URL}})
-          _[View in catalog](https://cloud.layer5.io/catalog/content/design/${{ env.APPLICATION_ID }}), [Edit in playground](https://playground.meshery.io/extension/meshmap?mode=design&design=${{ env.APPLICATION_ID }}) or learn how to [interpret Meshery Designs](https://cloud.layer5.io/academy/learning-paths/d011fd20-a3f5-4480-883b-dfb34321d168/mastering-meshery/introduction-to-meshery/interpreting-meshery-designs/)_'
+          _[View in catalog](${{ env.CLOUD_URL }}/catalog/content/design/${{ env.APPLICATION_ID }}), [Edit in playground](${{ env.MESHERY_URL }}/extension/meshmap?mode=design&design=${{ env.APPLICATION_ID }}) or learn how to [interpret Meshery Designs](${{ env.CLOUD_URL }}/academy/learning-paths/d011fd20-a3f5-4480-883b-dfb34321d168/mastering-meshery/introduction-to-meshery/interpreting-meshery-designs/)_'
         append: false

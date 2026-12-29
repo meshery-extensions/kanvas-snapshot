@@ -12,11 +12,12 @@ const script = path.join(__dirname, "..", "node-file-upload", "index.js");
 // Prints each request's assetLocation, then settles the way `reply` says.
 const axiosStub = (reply) => `
 exports.post = (url, form) => {
+  console.log("url=" + url);
   console.log("location=" + form.get("assetLocation"));
   return ${reply};
 };`;
 
-function run(assetLocation, reply = "Promise.resolve({ data: 'https://example.invalid/a.png' })") {
+function run(assetLocation, reply = "Promise.resolve({ data: 'https://example.invalid/a.png' })", extraEnv = {}) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "node-file-upload-"));
   try {
     const shots = path.join(work, "cypress-action/cypress/screenshots/loadDesign.js");
@@ -31,7 +32,7 @@ function run(assetLocation, reply = "Promise.resolve({ data: 'https://example.in
     const fast = path.join(work, "fast.js");
     fs.writeFileSync(fast, "const t = setTimeout; global.setTimeout = (f, ms) => t(f, ms / 100);");
     const out = execFileSync(process.execPath, ["-r", fast, path.join(upload, "index.js")], {
-      env: { ...process.env, assetLocation, MESHERY_TOKEN: "test-token" },
+      env: { ...process.env, assetLocation, MESHERY_TOKEN: "test-token", CLOUD_URL: undefined, ...extraEnv },
       encoding: "utf8",
       stdio: "pipe",
     });
@@ -63,4 +64,22 @@ test("an error response is printed", () => {
 test("a network error without a response is printed", () => {
   const lines = run("", "Promise.reject(new Error('connect ECONNREFUSED'))");
   assert.ok(lines.includes("connect ECONNREFUSED"));
+});
+
+const urls = (lines) => lines.filter((line) => line.startsWith("url="));
+
+test("uploads go to cloud.layer5.io when CLOUD_URL is unset", () => {
+  const lines = run("");
+  assert.deepEqual(urls(lines), [
+    "url=https://cloud.layer5.io/api/integrations/github/meta/artifacts",
+    "url=https://cloud.layer5.io/api/integrations/github/meta/artifacts",
+  ]);
+});
+
+test("uploads go to CLOUD_URL when it is set", () => {
+  const lines = run("", undefined, { CLOUD_URL: "https://cloud.kanvas.new/" });
+  assert.deepEqual(urls(lines), [
+    "url=https://cloud.kanvas.new/api/integrations/github/meta/artifacts",
+    "url=https://cloud.kanvas.new/api/integrations/github/meta/artifacts",
+  ]);
 });
