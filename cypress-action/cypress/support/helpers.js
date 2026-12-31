@@ -1,4 +1,4 @@
-import { DESIGNER, extension, MESHMAP_PATH } from "./constants";
+import { canvasContainer, DESIGNER, MESHMAP_PATH } from "./constants";
 
 export function waitFor(str) {
   return "@" + str;
@@ -17,11 +17,23 @@ const doInitialSetup = () => {
   cy.setMode(DESIGNER);
 };
 
+// Wait on observable readiness instead of the extension network request:
+// a cached /api/provider/extension response on a repeat visit (e.g. the
+// dark-theme run after the light-theme run) may never reach an intercept,
+// so cy.wait on that alias can hang even though the extension loaded.
+// The canvas being visible with a live cytoscape instance proves the
+// extension rendered, whether the response came from cache or network.
+const waitForCanvasReady = (timeout) => {
+  cy.get(canvasContainer.query, { timeout }).should("be.visible");
+  cy.window({ timeout }).should((win) => {
+    expect(win.cyto, "cytoscape instance").to.exist;
+  });
+};
+
 export const beforeEachCallback = () => {
   doInitialSetup();
-  cy.intercept(extension.path).as(extension.alias);
   cy.visit(MESHMAP_PATH);
-  cy.wait(waitFor(extension.alias), { timeout: 15000 });
+  waitForCanvasReady(15000);
 };
 
 export const setThemeMode = async (mode) => {
@@ -32,9 +44,8 @@ export const setThemeMode = async (mode) => {
 export const beforeEachCallbackForCustomUrl = (customPath, theme = "light") => {
   cy.setThemeMode(theme);
   doInitialSetup();
-  cy.intercept(extension.path).as(extension.alias);
   cy.visit(customPath);
-  cy.wait(waitFor(extension.alias), { timeout: 60_000 });
+  waitForCanvasReady(60_000);
 };
 
 export const saveGraph = (cy) => {
