@@ -140,6 +140,12 @@ Cypress.Commands.add("waitForDesignFullyLoaded", (timeout = 120_000) => {
   let stableSince = 0;
   cy.window({ timeout }).should((win) => {
     const state = designLoadState(win, canvasContainer.query);
+    if (!state.ready) {
+      // An interrupted load must not inherit the earlier stability
+      // window: require a fresh 2s of stable node count once ready again.
+      lastNodeCount = -1;
+      stableSince = 0;
+    }
     expect(state.ready, `design fully loaded (${state.reason})`).to.eq(true);
 
     const now = Date.now();
