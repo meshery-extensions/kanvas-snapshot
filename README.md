@@ -167,6 +167,8 @@ Run `make help` to list the targets.
 
 `make test-cypress` imports `__tests__/manifest-test` unless you set `FILE_PATH` to another path inside the repository, or set `DESIGN_ID` to snapshot an existing design. Set `MESHERY_URL` to use a Meshery server other than the playground. It runs in a temporary copy of the repository and saves screenshots to `cypress-action/cypress/screenshots`.
 
+`DESIGN_ID` may point to an empty design (one with no nodes): the Cypress render wait passes once the design has finished loading with a painted, empty canvas, and the snapshot is a blank canvas. For a non-empty design the wait requires the design's nodes to have rendered before the snapshot is taken.
+
 
 <div>&nbsp;</div>
 <h1>Join the Meshery Community!</h1>
