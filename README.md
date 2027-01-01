@@ -56,9 +56,9 @@ jobs:
       - uses: actions/checkout@v3 #this step would go and would be no longer needed to be written
         with:
           path: action
-          repository: layer5labs/meshmap-snapshot
+          repository: meshery-extensions/kanvas-snapshot
       - id: test_result
-        uses: layer5labs/MeshMap-Snapshot@v0.2.6
+        uses: ./action
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }} # github's personal access token example: "ghp_...."
           mesheryToken: ${{ secrets.MESHERY_TOKEN }} # Meshery Cloud Authentication token, signin to meshery-cloud to get one, example: ey.....
@@ -92,9 +92,9 @@ jobs:
       - uses: actions/checkout@v3 #this step would go and would be no longer needed to be written
         with:
           path: action
-          repository: layer5labs/meshmap-snapshot
+          repository: meshery-extensions/kanvas-snapshot
       - id: test_result
-        uses: layer5labs/MeshMap-Snapshot@v0.0.4
+        uses: ./action
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }} # github's personal access token example: "ghp_...."
           mesheryToken: ${{ secrets.MESHERY_TOKEN }} # Meshery Cloud Authentication token, signin to meshery-cloud to get one, example: ey.....
