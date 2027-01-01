@@ -22,6 +22,7 @@ test: test-upload lint
 test-upload:
 	bash __tests__/extract-design-id.test.sh
 	node --test __tests__/node-file-upload.test.js
+	node --test __tests__/design-load-state.test.js
 
 # Render a snapshot with Cypress. MESHERY_TOKEN comes from the environment.
 # Set DESIGN_ID to reuse an existing design; otherwise FILE_PATH is imported first.

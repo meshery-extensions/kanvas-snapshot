@@ -24,7 +24,8 @@
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
 
-const { designEndpoint } = require("./constants");
+const { canvasContainer, designEndpoint } = require("./constants");
+const { designLoadState } = require("./designLoadState");
 
 Cypress.Commands.add("login", () => {
   const token = Cypress.env("token");
@@ -119,4 +120,35 @@ Cypress.Commands.add("dpiAndResize", (scaleFactor, width, height) => {
       },
     })
   );
+});
+
+// Wait until the design has fully loaded before a snapshot is taken.
+//
+// The snapshot flow used to proceed after fixed sleeps, so when the design
+// APIs were slow it quit (or screenshotted) while the loading screen was
+// still up. This retryable assertion instead polls the observable load
+// state -- canvas visible, live cytoscape viewport, no visible loading
+// indicator, and either rendered nodes or a painted empty canvas -- and
+// additionally requires the node count to stay stable briefly, so a design
+// whose nodes are still streaming in is not captured half-loaded. The wait
+// is bounded: a design that never loads still fails, with the load-state
+// reason in the assertion message, instead of hanging indefinitely.
+Cypress.Commands.add("waitForDesignFullyLoaded", (timeout = 120_000) => {
+  cy.get(canvasContainer.query, { timeout }).should("be.visible");
+
+  let lastNodeCount = -1;
+  let stableSince = 0;
+  cy.window({ timeout }).should((win) => {
+    const state = designLoadState(win, canvasContainer.query);
+    expect(state.ready, `design fully loaded (${state.reason})`).to.eq(true);
+
+    const now = Date.now();
+    if (state.nodeCount !== lastNodeCount) {
+      lastNodeCount = state.nodeCount;
+      stableSince = now;
+    }
+    expect(now - stableSince, "design node count stable (ms)").to.be.at.least(
+      2000
+    );
+  });
 });
