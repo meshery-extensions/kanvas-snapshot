@@ -2,6 +2,11 @@ const { defineConfig } = require('cypress')
 
 module.exports = defineConfig({
   projectId: 'nn4zww',
+  // Slow design APIs can stall on the loading screen past Cypress's 60s
+  // default page-load timeout, making cy.visit quit before the design has
+  // loaded (issue #169). Give the page load the same bounded budget as the
+  // design-load wait in cypress/support/commands.js.
+  pageLoadTimeout: 120000,
   env: {
     token: '',
     releasetag: '',

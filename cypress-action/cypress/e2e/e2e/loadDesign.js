@@ -10,12 +10,18 @@ import {
 
 const InfraShot = (theme) => {
     return describe(`Infra Shot Automated Runner ${theme} Mode`, () => {
-        beforeEach(() =>
+        beforeEach(() => {
             beforeEachCallbackForCustomUrl(
                 `/extension/meshmap?mode=design&design=${getDesignId()}&render=full`,
                 theme,
-            ),
-        );
+            );
+            // Do not let the test body (and its screenshot) run while the
+            // design is still on the loading screen: wait, with a bounded
+            // retryable assertion, until the design has fully loaded.
+            // Slow design APIs previously stalled here and Cypress quit
+            // before a proper snapshot could be taken (issue #169).
+            cy.waitForDesignFullyLoaded();
+        });
 
         it(`take light mode infra shot`, () => {
             const designId = getDesignId();
